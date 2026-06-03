@@ -7,14 +7,11 @@ from controllers.console import api
 from controllers.console.wraps import account_initialization_required, setup_required
 from fields.tag_fields import tag_fields
 from libs.login import login_required
+from libs.validators import name_validator
 from models.model import Tag
 from services.tag_service import TagService
 
-
-def _validate_name(name):
-    if not name or len(name) < 1 or len(name) > 50:
-        raise ValueError("Name must be between 1 to 50 characters.")
-    return name
+_validate_name = name_validator(max_length=50)
 
 
 class TagListApi(Resource):

@@ -1,4 +1,3 @@
-import base64
 import json
 import logging
 import random
@@ -20,7 +19,7 @@ from extensions.ext_database import db
 from extensions.ext_redis import redis_client
 from libs.helper import RateLimiter, TokenManager
 from libs.passport import PassportService
-from libs.password import compare_password, hash_password, valid_password
+from libs.password import compare_password, hash_and_encode_password, valid_password
 from libs.rsa import generate_key_pair
 from models.account import (
     Account,
@@ -156,12 +155,7 @@ class AccountService:
 
         if password and invite_token and account.password is None:
             # if invite_token is valid, set password and password_salt
-            salt = secrets.token_bytes(16)
-            base64_salt = base64.b64encode(salt).decode()
-            password_hashed = hash_password(password, salt)
-            base64_password_hashed = base64.b64encode(password_hashed).decode()
-            account.password = base64_password_hashed
-            account.password_salt = base64_salt
+            account.password, account.password_salt = hash_and_encode_password(password)
 
         if account.password is None or not compare_password(password, account.password, account.password_salt):
             raise AccountPasswordError("Invalid email or password.")
@@ -183,15 +177,7 @@ class AccountService:
         # may be raised
         valid_password(new_password)
 
-        # generate password salt
-        salt = secrets.token_bytes(16)
-        base64_salt = base64.b64encode(salt).decode()
-
-        # encrypt password with salt
-        password_hashed = hash_password(new_password, salt)
-        base64_password_hashed = base64.b64encode(password_hashed).decode()
-        account.password = base64_password_hashed
-        account.password_salt = base64_salt
+        account.password, account.password_salt = hash_and_encode_password(new_password)
         db.session.commit()
         return account
 
@@ -223,16 +209,7 @@ class AccountService:
         account.name = name
 
         if password:
-            # generate password salt
-            salt = secrets.token_bytes(16)
-            base64_salt = base64.b64encode(salt).decode()
-
-            # encrypt password with salt
-            password_hashed = hash_password(password, salt)
-            base64_password_hashed = base64.b64encode(password_hashed).decode()
-
-            account.password = base64_password_hashed
-            account.password_salt = base64_salt
+            account.password, account.password_salt = hash_and_encode_password(password)
 
         account.interface_language = interface_language
         account.interface_theme = interface_theme

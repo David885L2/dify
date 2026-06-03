@@ -35,6 +35,13 @@ export const formatTime = (num: number) => {
   return `${num.toFixed(2)} ${units[index]}`
 }
 
+export const formatMediaDuration = (time: number, { padMinutes = false }: { padMinutes?: boolean } = {}) => {
+  const minutes = Math.floor(time / 60)
+  const seconds = Math.floor(time % 60)
+  const mm = padMinutes ? minutes.toString().padStart(2, '0') : minutes.toString()
+  return `${mm}:${seconds.toString().padStart(2, '0')}`
+}
+
 export const downloadFile = ({ data, fileName }: { data: Blob; fileName: string }) => {
   const url = window.URL.createObjectURL(data)
   const a = document.createElement('a')

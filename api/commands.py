@@ -1,4 +1,3 @@
-import base64
 import json
 import logging
 import secrets
@@ -17,7 +16,7 @@ from events.app_event import app_was_created
 from extensions.ext_database import db
 from extensions.ext_redis import redis_client
 from libs.helper import email as email_validate
-from libs.password import hash_password, password_pattern, valid_password
+from libs.password import hash_and_encode_password, password_pattern, valid_password
 from libs.rsa import generate_key_pair
 from models import Tenant
 from models.dataset import Dataset, DatasetCollectionBinding, DocumentSegment
@@ -54,15 +53,7 @@ def reset_password(email, new_password, password_confirm):
         click.echo(click.style("Invalid password. Must match {}".format(password_pattern), fg="red"))
         return
 
-    # generate password salt
-    salt = secrets.token_bytes(16)
-    base64_salt = base64.b64encode(salt).decode()
-
-    # encrypt password with salt
-    password_hashed = hash_password(new_password, salt)
-    base64_password_hashed = base64.b64encode(password_hashed).decode()
-    account.password = base64_password_hashed
-    account.password_salt = base64_salt
+    account.password, account.password_salt = hash_and_encode_password(new_password)
     db.session.commit()
     click.echo(click.style("Password reset successfully.", fg="green"))
 
