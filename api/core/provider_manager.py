@@ -1,4 +1,5 @@
 import json
+import logging
 from collections import defaultdict
 from json import JSONDecodeError
 from typing import Any, Optional, cast
@@ -617,7 +618,11 @@ class ProviderManager:
                                 self.decoding_cipher_rsa,
                             )
                         except ValueError:
-                            pass
+                            logging.warning(
+                                "Failed to decrypt provider credential variable '%s'",
+                                variable,
+                                exc_info=True,
+                            )
 
                 # cache provider credentials
                 provider_credentials_cache.set(credentials=provider_credentials)
@@ -665,7 +670,11 @@ class ProviderManager:
                                 self.decoding_cipher_rsa,
                             )
                         except ValueError:
-                            pass
+                            logging.warning(
+                                "Failed to decrypt model credential variable '%s'",
+                                variable,
+                                exc_info=True,
+                            )
 
                 # cache provider model credentials
                 provider_model_credentials_cache.set(credentials=provider_model_credentials)
@@ -784,7 +793,11 @@ class ProviderManager:
                                     self.decoding_cipher_rsa,
                                 )
                             except ValueError:
-                                pass
+                                logging.warning(
+                                    "Failed to decrypt system provider credential variable '%s'",
+                                    variable,
+                                    exc_info=True,
+                                )
 
                     current_using_credentials = provider_credentials or {}
 
@@ -928,7 +941,11 @@ class ProviderManager:
                                             self.decoding_cipher_rsa,
                                         )
                                     except ValueError:
-                                        pass
+                                        logging.warning(
+                                            "Failed to decrypt load balancing credential variable '%s'",
+                                            variable,
+                                            exc_info=True,
+                                        )
 
                             # cache provider model credentials
                             provider_model_credentials_cache.set(credentials=provider_model_credentials)

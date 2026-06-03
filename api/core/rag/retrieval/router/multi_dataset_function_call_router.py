@@ -1,3 +1,4 @@
+import logging
 from typing import Union, cast
 
 from core.app.entities.app_invoke_entities import ModelConfigWithCredentialsEntity
@@ -41,5 +42,6 @@ class FunctionCallMultiDatasetRouter:
                 # get retrieval model config
                 return result.message.tool_calls[0].function.name
             return None
-        except Exception as e:
+        except Exception:
+            logging.warning("Multi-dataset function call route invocation failed", exc_info=True)
             return None

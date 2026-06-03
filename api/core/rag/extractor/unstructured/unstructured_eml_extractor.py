@@ -32,9 +32,8 @@ class UnstructuredEmailExtractor(BaseExtractor):
 
             elements = partition_email(filename=self._file_path)
 
-        # noinspection PyBroadException
-        try:
-            for element in elements:
+        for element in elements:
+            try:
                 element_text = element.text.strip()
 
                 padding_needed = 4 - len(element_text) % 4
@@ -43,8 +42,8 @@ class UnstructuredEmailExtractor(BaseExtractor):
                 element_decode = base64.b64decode(element_text)
                 soup = BeautifulSoup(element_decode.decode("utf-8"), "html.parser")
                 element.text = soup.get_text()
-        except Exception:
-            pass
+            except Exception:
+                logger.debug("Could not base64-decode email element, using raw text", exc_info=True)
 
         from unstructured.chunking.title import chunk_by_title
 

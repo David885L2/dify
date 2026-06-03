@@ -194,7 +194,7 @@ class App(Base):
                 if provider_type == ToolProviderType.API.value:
                     try:
                         uuid.UUID(provider_id)
-                    except Exception:
+                    except (ValueError, AttributeError):
                         continue
                     api_provider_ids.append(provider_id)
                 if provider_type == ToolProviderType.BUILT_IN.value:

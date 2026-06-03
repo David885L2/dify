@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Generator, Sequence
 from typing import Union, cast
 
@@ -77,7 +78,8 @@ class ReactMultiDatasetRouter:
                 user_id=user_id,
                 tenant_id=tenant_id,
             )
-        except Exception as e:
+        except Exception:
+            logging.warning("Multi-dataset react route invocation failed", exc_info=True)
             return None
 
     def _react_invoke(

@@ -46,4 +46,4 @@ def handle(sender, **kwargs):
     except DocumentIsPausedError as ex:
         logging.info(click.style(str(ex), fg="yellow"))
     except Exception:
-        pass
+        logging.exception("Create document index failed for dataset: {}".format(dataset_id))

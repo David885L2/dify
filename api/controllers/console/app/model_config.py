@@ -1,4 +1,5 @@
 import json
+import logging
 from typing import cast
 
 from flask import request
@@ -71,6 +72,11 @@ class ModelConfigResource(Resource):
                         identity_id=f"AGENT.{app_model.id}",
                     )
                 except Exception:
+                    logging.warning(
+                        "Failed to get agent tool runtime for tool '%s'",
+                        agent_tool_entity.tool_name,
+                        exc_info=True,
+                    )
                     continue
 
                 # get decrypted parameters
@@ -103,6 +109,11 @@ class ModelConfigResource(Resource):
                             agent_tool=agent_tool_entity,
                         )
                     except Exception:
+                        logging.warning(
+                            "Failed to get agent tool runtime for tool '%s'",
+                            agent_tool_entity.tool_name,
+                            exc_info=True,
+                        )
                         continue
 
                 manager = ToolParameterConfigurationManager(
