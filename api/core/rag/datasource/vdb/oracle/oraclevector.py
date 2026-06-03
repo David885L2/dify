@@ -171,12 +171,13 @@ class OracleVector(BaseVector):
 
     def text_exists(self, id: str) -> bool:
         with self._get_cursor() as cur:
-            cur.execute(f"SELECT id FROM {self.table_name} WHERE id = '%s'" % (id,))
+            cur.execute(f"SELECT id FROM {self.table_name} WHERE id = :1", [id])
             return cur.fetchone() is not None
 
     def get_by_ids(self, ids: list[str]) -> list[Document]:
         with self._get_cursor() as cur:
-            cur.execute(f"SELECT meta, text FROM {self.table_name} WHERE id IN %s", (tuple(ids),))
+            placeholders = ",".join(f":{i + 1}" for i in range(len(ids)))
+            cur.execute(f"SELECT meta, text FROM {self.table_name} WHERE id IN ({placeholders})", list(ids))
             docs = []
             for record in cur:
                 docs.append(Document(page_content=record[1], metadata=record[0]))
@@ -186,11 +187,12 @@ class OracleVector(BaseVector):
         if not ids:
             return
         with self._get_cursor() as cur:
-            cur.execute(f"DELETE FROM {self.table_name} WHERE id IN %s" % (tuple(ids),))
+            placeholders = ",".join(f":{i + 1}" for i in range(len(ids)))
+            cur.execute(f"DELETE FROM {self.table_name} WHERE id IN ({placeholders})", list(ids))
 
     def delete_by_metadata_field(self, key: str, value: str) -> None:
         with self._get_cursor() as cur:
-            cur.execute(f"DELETE FROM {self.table_name} WHERE meta->>%s = %s", (key, value))
+            cur.execute(f"DELETE FROM {self.table_name} WHERE meta->>:1 = :2", [key, value])
 
     def search_by_vector(self, query_vector: list[float], **kwargs: Any) -> list[Document]:
         """

@@ -145,11 +145,15 @@ class PluginConfig(BaseSettings):
     )
 
     PLUGIN_DAEMON_KEY: str = Field(
-        description="Plugin API key",
-        default="plugin-api-key",
+        description="Plugin API key. Must be set explicitly — do not use the default in production.",
+        default="",
     )
 
-    INNER_API_KEY_FOR_PLUGIN: str = Field(description="Inner api key for plugin", default="inner-api-key")
+    INNER_API_KEY_FOR_PLUGIN: str = Field(
+        description="Inner API key for plugin authentication."
+        " Must be set explicitly in production.",
+        default="",
+    )
 
     PLUGIN_REMOTE_INSTALL_HOST: str = Field(
         description="Plugin Remote Install Host",

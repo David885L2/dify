@@ -144,11 +144,12 @@ class TiDBVector(BaseVector):
 
     def delete_by_ids(self, ids: list[str]) -> None:
         with Session(self._engine) as session:
-            ids_str = ",".join(f"'{doc_id}'" for doc_id in ids)
+            placeholders = ",".join(f":id_{i}" for i in range(len(ids)))
             select_statement = sql_text(
-                f"""SELECT id FROM {self._collection_name} WHERE meta->>'$.doc_id' in ({ids_str}); """
+                f"""SELECT id FROM {self._collection_name} WHERE meta->>'$.doc_id' in ({placeholders}); """
             )
-            result = session.execute(select_statement).fetchall()
+            params = {f"id_{i}": doc_id for i, doc_id in enumerate(ids)}
+            result = session.execute(select_statement, params).fetchall()
         if result:
             ids = [item[0] for item in result]
             self._delete_by_ids(ids)
@@ -169,9 +170,9 @@ class TiDBVector(BaseVector):
     def get_ids_by_metadata_field(self, key: str, value: str):
         with Session(self._engine) as session:
             select_statement = sql_text(
-                f"""SELECT id FROM {self._collection_name} WHERE meta->>'$.{key}' = '{value}'; """
+                f"""SELECT id FROM {self._collection_name} WHERE meta->>'$.{key}' = :value; """
             )
-            result = session.execute(select_statement).fetchall()
+            result = session.execute(select_statement, {"value": value}).fetchall()
         if result:
             return [item[0] for item in result]
         else:
