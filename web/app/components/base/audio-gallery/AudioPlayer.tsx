@@ -8,6 +8,7 @@ import Toast from '@/app/components/base/toast'
 import useTheme from '@/hooks/use-theme'
 import { Theme } from '@/types/app'
 import cn from '@/utils/classnames'
+import { formatMediaDuration } from '@/utils/format'
 
 type AudioPlayerProps = {
   src: string
@@ -207,11 +208,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ src }) => {
     updateProgress(getClientX(e))
   }, [duration, isPlaying])
 
-  const formatTime = (time: number) => {
-    const minutes = Math.floor(time / 60)
-    const seconds = Math.floor(time % 60)
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`
-  }
+  const formatTime = (time: number) => formatMediaDuration(time)
 
   const drawWaveform = useCallback(() => {
     const canvas = canvasRef.current

@@ -10,14 +10,11 @@ from core.model_runtime.entities.model_entities import ModelType
 from core.provider_manager import ProviderManager
 from fields.dataset_fields import dataset_detail_fields
 from libs.login import current_user
+from libs.validators import name_validator
 from models.dataset import Dataset, DatasetPermissionEnum
 from services.dataset_service import DatasetService
 
-
-def _validate_name(name):
-    if not name or len(name) < 1 or len(name) > 40:
-        raise ValueError("Name must be between 1 to 40 characters.")
-    return name
+_validate_name = name_validator(max_length=40)
 
 
 class DatasetListApi(DatasetApiResource):

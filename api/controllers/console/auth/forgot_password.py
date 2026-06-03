@@ -1,6 +1,3 @@
-import base64
-import secrets
-
 from flask import request
 from flask_restful import Resource, reqparse  # type: ignore
 from sqlalchemy import select
@@ -20,7 +17,7 @@ from controllers.console.wraps import setup_required
 from events.tenant_event import tenant_was_created
 from extensions.ext_database import db
 from libs.helper import email, extract_remote_ip
-from libs.password import hash_password, valid_password
+from libs.password import hash_and_encode_password, valid_password
 from models.account import Account
 from services.account_service import AccountService, TenantService
 from services.errors.account import AccountRegisterError
@@ -113,11 +110,7 @@ class ForgotPasswordResetApi(Resource):
 
         AccountService.revoke_reset_password_token(token)
 
-        salt = secrets.token_bytes(16)
-        base64_salt = base64.b64encode(salt).decode()
-
-        password_hashed = hash_password(new_password, salt)
-        base64_password_hashed = base64.b64encode(password_hashed).decode()
+        base64_password_hashed, base64_salt = hash_and_encode_password(new_password)
 
         with Session(db.engine) as session:
             account = session.execute(select(Account).filter_by(email=reset_data.get("email"))).scalar_one_or_none()

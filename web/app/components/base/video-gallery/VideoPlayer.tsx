@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import styles from './VideoPlayer.module.css'
+import { formatMediaDuration } from '@/utils/format'
 
 type VideoPlayerProps = {
   src: string
@@ -125,11 +126,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ src }) => {
     }
   }, [])
 
-  const formatTime = (time: number) => {
-    const minutes = Math.floor(time / 60)
-    const seconds = Math.floor(time % 60)
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
-  }
+  const formatTime = (time: number) => formatMediaDuration(time, { padMinutes: true })
 
   const updateVideoProgress = useCallback((clientX: number) => {
     const progressBar = progressRef.current
