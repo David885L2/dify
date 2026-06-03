@@ -1,3 +1,4 @@
+import logging
 from copy import deepcopy
 from typing import Any
 
@@ -102,7 +103,12 @@ class ProviderConfigEncrypter(BaseModel):
 
                         data[field_name] = encrypter.decrypt_token(self.tenant_id, data[field_name])
                     except Exception:
-                        pass
+                        logging.warning(
+                            "Failed to decrypt credential field '%s' for provider '%s'",
+                            field_name,
+                            self.provider_identity,
+                            exc_info=True,
+                        )
 
         cache.set(data)
         return data
@@ -247,7 +253,12 @@ class ToolParameterConfigurationManager:
                         has_secret_input = True
                         parameters[parameter.name] = encrypter.decrypt_token(self.tenant_id, parameters[parameter.name])
                     except Exception:
-                        pass
+                        logging.warning(
+                            "Failed to decrypt parameter '%s' for tool '%s'",
+                            parameter.name,
+                            self.tool_runtime.entity.identity.name,
+                            exc_info=True,
+                        )
 
         if has_secret_input:
             cache.set(parameters)

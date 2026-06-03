@@ -86,6 +86,5 @@ def external_document_indexing_task(
         )
     except DocumentIsPausedError as ex:
         logging.info(click.style(str(ex), fg="yellow"))
-
     except Exception:
-        pass
+        logging.exception("External document indexing task failed for dataset: {}".format(dataset_id))

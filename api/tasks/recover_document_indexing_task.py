@@ -42,4 +42,4 @@ def recover_document_indexing_task(dataset_id: str, document_id: str):
     except DocumentIsPausedError as ex:
         logging.info(click.style(str(ex), fg="yellow"))
     except Exception:
-        pass
+        logging.exception("Recover document indexing task failed for document: {}".format(document_id))

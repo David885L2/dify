@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from functools import wraps
 
@@ -124,8 +125,8 @@ def cloud_utm_record(view):
                 if utm_info:
                     utm_info_dict: dict = json.loads(utm_info)
                     OperationService.record_utm(current_user.current_tenant_id, utm_info_dict)
-        except Exception as e:
-            pass
+        except Exception:
+            logging.exception("Failed to record UTM info")
         return view(*args, **kwargs)
 
     return decorated

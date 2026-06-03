@@ -1,5 +1,6 @@
 import base64
 import enum
+import logging
 from collections.abc import Mapping
 from enum import Enum
 from typing import Any, Optional, Union
@@ -195,7 +196,7 @@ class ToolInvokeMessage(BaseModel):
             try:
                 v["blob"] = base64.b64decode(v["blob"])
             except Exception:
-                pass
+                logging.warning("Failed to base64-decode blob message", exc_info=True)
         return v
 
     @field_serializer("message")

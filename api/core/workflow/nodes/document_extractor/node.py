@@ -351,7 +351,8 @@ def _extract_text_from_excel(file_content: bytes) -> str:
                 df.dropna(how="all", inplace=True)
                 # Create Markdown table two times to separate tables with a newline
                 markdown_table += df.to_markdown(index=False) + "\n\n"
-            except Exception as e:
+            except Exception:
+                logging.warning("Failed to parse Excel sheet '%s'", sheet_name, exc_info=True)
                 continue
         return markdown_table
     except Exception as e:

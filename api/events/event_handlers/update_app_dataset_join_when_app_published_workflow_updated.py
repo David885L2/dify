@@ -1,3 +1,4 @@
+import logging
 from typing import cast
 
 from core.workflow.nodes import NodeType
@@ -61,7 +62,8 @@ def get_dataset_ids_from_workflow(published_workflow: Workflow) -> set[str]:
         try:
             node_data = KnowledgeRetrievalNodeData(**node.get("data", {}))
             dataset_ids.update(dataset_id for dataset_id in node_data.dataset_ids)
-        except Exception as e:
+        except Exception:
+            logging.warning("Failed to parse knowledge retrieval node data in workflow", exc_info=True)
             continue
 
     return dataset_ids

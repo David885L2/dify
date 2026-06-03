@@ -106,6 +106,7 @@ def clean_dataset_task(
                                 storage.delete(file.key)
                                 db.session.delete(file)
                 except Exception:
+                    logging.exception("Failed to delete file for document %s during dataset cleanup", document.id)
                     continue
 
         db.session.commit()

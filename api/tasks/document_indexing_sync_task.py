@@ -109,4 +109,4 @@ def document_indexing_sync_task(dataset_id: str, document_id: str):
             except DocumentIsPausedError as ex:
                 logging.info(click.style(str(ex), fg="yellow"))
             except Exception:
-                pass
+                logging.exception("Document indexing sync task failed for document: {}".format(document.id))
